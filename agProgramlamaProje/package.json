@@ -11,6 +11,8 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "node-forge": "^1.4.4",
+    "sql.js": "^1.17.0",
     "ws": "^8.23.0"
   }
 }

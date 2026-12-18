@@ -1,0 +1,51 @@
+44.8B/1 — MERVE lib2.zip Flutter dizin sözleşmesi / deneme14
+
+AMAÇ: 44.8A/2'de 86/86 test ile geçen deneme13'ü ELLEMEDEN, iki salt-okunur
+komutun cevap biçimini Flutter'ın beklediği hale getirmek.
+
+DEĞİŞEN TEK ÜRETİM DAVRANIŞI:
+  - kullanici_dizini_44_8b1.js (yeni dosya):
+      list_users -> {type:"success", action:"list_users", code:"USER_LIST_OK",
+                     requestId, data:{users:[{userId,username,publicKey,isOnline}]}}
+      get_public_keys -> {type:"success", action:"get_public_keys", code:"PUBLIC_KEYS_OK",
+                         requestId, data:{users:[...], missingUserIds:[...]}}
+      list_users artık OFFLINE kayıtlıları da gösterir (iki yönlü engelli hariç).
+      get_public_keys max 50 UUID, UUID format kontrolü, iki yönlü engel kontrolü,
+      sadece açık anahtar. Hatalarda INVALID_USER_IDS.
+  - sunucu_44_8b1.js: tek fark, dizin için yeni modülü kullanması.
+  - Diğer server, DB ve güvenlik modülleri deneme13'ten kopyalandı.
+
+BURADAKİ SONUÇLAR FLUTTER E2EE TESTİ DEĞİLDİR.
+Merve'nin yeni lib2.zip içinde crypto_service.dart Flutter tarafında gerçek cihazla
+henüz karşılıklı test edilmedi. Flutter için anahtar challenge akışı ve canlı grup
+bildirimleri hâlâ Merve tarafında yapılmalı.
+
+ÇALIŞTIRMA (PowerShell, ana proje altındaki deneme14 klasöründe):
+
+  node test_44_8b1_dizin_birim.js
+  node test_44_8b1_flutter_dizin_wss.js
+
+Her ikisi başarılıysa (deneme14 regresyonları):
+  node test_44_8b1_yeni_db_regresyon.js
+  node test_44_8b1_anahtar_bildirim.js
+  node test_grup_regresyon_44_8b1.js
+  node test_ozel_mesaj_regresyon_44_8b1.js
+  node test_grup_mesaj_regresyon_44_8b1.js
+  node test_genel_yayin_regresyon_44_8b1.js
+  node test_ack_regresyon_44_8b1.js
+
+Beklenen: birim 14/14, WSS 11/11; regresyonlar 10+10+14+12+13+14+13 = 86 kontrol.
+Regresyonlar geçmedikçe sürümü tamamlanmış sayma.
+
+WSS testleri geçici SQLite dosyası ve test CA oluşturur; test sonunda siler.
+Gerçek mesajlasma.db, deneme13, sunucu.js DEĞİŞTİRİLMEZ.
+
+Not: CA açık sertifikası bu pakette YOK. Kalıcı WSS test sunucusunun gerçekten
+kullandığı CA doğrulanınca yalnızca ca.crt / test_ca.pem Merve ile paylaşılmalı.
+ca.key ve server.key paylaşılmamalı. Flutter'a bağlamak için port 8443 ileriki
+44.8B/2 aşamasında seçilecek; bu otomatik testler çakışmayı önlemek üzere 0
+(ephemeral port) kullanır.
+
+Güvenlik kapsamı: Kullanıcı dizini yalnızca doğrulanmış oturumlara cevap verir.
+Engelli ilişkilerinde açık anahtar paylaşılmaz. Mesaj/ACK/sertifika iş mantığı
+bu aşamada değişmez.

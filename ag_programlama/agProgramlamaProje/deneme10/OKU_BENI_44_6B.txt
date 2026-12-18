@@ -1,0 +1,57 @@
+44.6B — GERCEK SQLite + SIFRELI GENEL YAYIN (deneme10)
+======================================================
+
+KAPSAM
+- Yeni: genel_mesaj_44_6b.js, type = "broadcast"
+- Gercek DB fonksiyonlari: tumKullanicilariGetir, mesajKaydet,
+  mesajGetirByClientId, cevrimdisiMesajlariGetir, engelliMi.
+- Gonderim anindaki kayitli hesaplardan gonderen haric tum uygun
+  alicilar (cevrimdisi dahil). Karsilikli engel olanlar haric.
+- Her alici icin RSA-OAEP-SHA256 ile sarilmis AES-GCM anahtari.
+- Hash ve RSA/SHA-256 imzasi sunucuda dogrulanir; sunucu duz metni cozmez.
+- Mesaj tek SQLite satirina, her hedef icin ayri teslim satirina yazilir.
+- ACK / 30 sn sonra tek tekrar / unconfirmed mekanizmasi korunur.
+- Yeniden kayitli mesajda ayni clientMessageId + ayni sifreli paket kullanilir;
+  yeni kullanicilar eski yayinin alicisi HALINE GELMEZ.
+- Deneme09'da kullanici tarafindan duzeltilen teslim_44_5b.js
+  halenBekliyor hatasi bu pakette de duzeltilmistir.
+
+KURULUM
+1. deneme10 klasorunu agProgramlamaProje icine koy.
+2. agProgramlamaProje/node_modules dizininde ws ve sql.js kurulu olmali.
+3. Terminal:
+     cd ..\deneme10
+     node test_44_6b_genel_yayin.js
+4. Basarili olursa sirasiyla regresyon:
+     node test_grup_mesaj_regresyon_44_6b.js
+     node test_ack_regresyon_44_6b.js
+     node test_ozel_mesaj_regresyon_44_6b.js
+     node test_grup_regresyon_44_6b.js
+
+Izole test, deneme10 altinda __izole_44_6b_* klasoru acar.
+GERCEK mesajlasma.db (tum onceki asamalar dahil) degismez.
+Onceki test klasorlerine / ana sunucu.js dosyasina dokunulmaz.
+
+NOTLAR / LIMITLER
+- SADECE 127.0.0.1 ws:// ve SAHTE test kullanicilari.
+- GERCEK sifreler, token'lar veya internet uzerinden erisim icin WSS YOK.
+- Flutter istemcisi, sertifika ve cihaz E2EE entegrasyonu henuz test edilmedi.
+- DB'ye kaydedilmis eski genel yayin, SONRADAN gelen engel boyunca iletilmez;
+  fakat bu alicinin eski pending DB kaydi kalici iptal edilmiyor. Engel kalkarsa
+  tekrar gorunebilir. DB'de iptal politikasi icin Fatima ile karar gerekir.
+- Mesaj paketi 64 KB maxPayload sinirini asmamali; buyuk alici listeleri icin
+  istemci-protokol ve performans kararlari son entegrasyonda verilmeli.
+- Kayitli herhangi bir uygun alicinin public_key_pem alani bossa, yeni yayin
+  RECIPIENT_PUBLIC_KEY_REQUIRED hatasiyla reddedilir; sessizce atlanmaz.
+- Basarili gercek SQLite testi icin kullanicinin node_modules/sql.js gerekir.
+
+GUNCEL DOSYALAR
+  sunucu_44_6b.js
+  genel_mesaj_44_6b.js
+  teslim_44_5b.js
+  grup_mesaj_44_6a.js
+  mesaj_44_5a.js
+  grup_44_4b.js
+  (onceki kimlik modulleri)
+  veritabani/db.js (Fatima'nin son kopyasi, degismedi)
+  guvenlik/sifreleme.js (son incelenen kopya, degismedi)

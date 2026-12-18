@@ -1,0 +1,18 @@
+44.3 - Gercek SQLite + WebSocket KIMLIK / OTURUM denemesi
+
+1) Bu klasoru agProgramlamaProje/deneme04 olarak koy.
+2) Ana proje kokunde ws ve sql.js kurulu olmali:
+   npm.cmd install ws sql.js
+3) Ana sunucu.js ve deneme03'e dokunma.
+4) PowerShell:
+   cd .\deneme04
+   node test_44_3_ws.js
+
+TEST sadece gecici kendi DB'sini olusturup test sonunda siler.
+Kaynak: veritabaniFatimaEnSon.zip -> veritabani/db.js
+        guvenlikfatima02.zip -> guvenlik/sifreleme.js
+        43.10 modulleri -> kimlik_*.js, baglanti_oturumlari.js, cevrimici_durumu.js
+
+SAKIN gercek hesap parolalari/tokenlari ile ws:// kullanma!
+Bu surum localhost-only ve otomatik test icindir; henuz WSS, E2EE,
+kalici grup ve mesajlasma baglanmadi. Mesaj/grup komutlari kasitli reddedilir.

@@ -1,0 +1,57 @@
+44.6A - GERCEK SQLITE + E2EE SIFRELI GRUP MESAJI (deneme09)
+
+YERLESTIRME
+- ZIP'teki deneme09 klasorunu agProgramlamaProje altina cikar.
+- deneme08, deneme07 ve ana sunucu.js dosyalarini DEGISTIRME.
+- Paket kendi guvenlik/sifreleme.js ve veritabani/db.js kopyasini icerir.
+- Asil mesajlasma.db bu ZIP'te YOK; test bunu kopyalamaz.
+
+KURULUM
+- Ana proje klasorunde ws ve sql.js zaten kurulu olmali.
+  Gerekirse ana klasorde: npm.cmd install ws sql.js
+- Deneme09 klasorunde:
+    node test_44_6a_grup_mesaj.js
+- Ilk test BASARILI olursa eski fonksiyonlari yeniden denetle:
+    node test_ack_regresyon_44_6a.js
+    node test_ozel_mesaj_regresyon_44_6a.js
+    node test_grup_regresyon_44_6a.js
+
+GRUP MESAJI PROTOKOLU
+- IsteK: {"type":"group_message","groupId":"...UUID...","clientMessageId":"...UUID...",
+  "ciphertext":"...base64...","iv":"...base64...","authTag":"...base64...",
+  "encryptedKeys":{"uyeAd1":"...","uyeAd2":"..."},
+  "messageHash":"...sha256 hex...","signature":"...base64..."}
+- encryptedKeys: Grup mesajinin gonderildigi andaki BUTUN alicilarin her biri icin
+  RSA ile sarilmis AES anahtari bulunmali. Gonderen kendi anahtarini da ekleyebilir.
+- Dijital imza: sender oturumundan, targetType=group, targetId=groupId,
+  clientMessageId ve encryptedKeys dahil Fatima'nin imzaVerisiOlustur formati.
+- Basarili cevap: GROUP_MESSAGE_STORED, data.messageId, clientMessageId, groupId,
+  duplicate ve ilk kayitta recipientCount.
+- Alici olayi: encrypted_message, targetType=group, groupId, targetId=groupId,
+  diger sifreli alanlar ve recipientId.
+- message_ack: Her alici ayri kayit. delivery_receipt messageType=group ve groupId tasir.
+- list_pending_messages: Ozel + grup pending olaylarini birlikte gosterir.
+- Offline alici: SQLite pending; resume sonrasi yeniden sunulur.
+- Grup mesajinda bireysel engelleme uygulanmaz: ortak kararimiz buydu.
+
+GUVENLIK / SINIRLAR
+- Yalnizca 127.0.0.1 ws:// ve SAHTE test hesaplari. WSS YOK.
+- Sunucu duz metin cozmez, Node.js test istemcileri AES-GCM/RSA cozuyor.
+- Flutter E2EE uyumlulugu henuz test edilmedi.
+- Broadcast / tum kullanicilara mesaj bu asamada kapali (44.6B).
+- Baslangicta gruptan cikmis kisinin eskiden kendisine yoneltilmis pending
+  mesajlarina erisim politikasi ileride ayrica kararlastirilacak; sunucu mesaj
+  anindaki alici listesini DB'ye kalici kaydeder.
+- Mesaj kaydi ve alici teslim kayitlarinin atomik transaction olmasi hala
+  Fatima'yla netlestirilecek. SQL.js export-kesinti dayanikliligi henuz sinirli.
+- 30 saniye ACK / bir tekrar, private + group alicilari icin kullanilir.
+  Testte zaman asimi 10000ms; gercek varsayilan 30000ms.
+- Genel yayinin (broadcast) en fazla hangi kullanicilara gidecegi ve anahtar
+  tasima sinirlari 44.6B'de ayri ele alinacak.
+
+YONTEM
+- 44.5B kodundan yeni sunucu_44_6a.js olusturuldu.
+- grup_mesaj_44_6a.js eklendi.
+- teslim_44_5b.js simdi private VE group icin alici bazli ACK takibi yapar.
+- Testler gecici __izole_44_6a_* klasoru olusturup sonunda siler.
+- Testlerin gercek SQLite sonucu kullanicinin bilgisayarinda dogrulanacak.

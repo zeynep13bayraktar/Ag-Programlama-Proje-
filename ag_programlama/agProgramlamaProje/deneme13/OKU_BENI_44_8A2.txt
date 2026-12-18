@@ -1,0 +1,57 @@
+44.8A/2 — KANITLI ACIK ANAHTAR GUNCELLEME + CANLI GRUP BILDIRIMLERI
+
+1. Bu klasor yeni, izole denemedir. deneme12 ve ana sunucu.js degismez.
+2. Fatima'nin son db.js ve guvenlik dosyalari buraya KOPYALANMISTIR.
+3. sql.js, ws, node-forge ana proje node_modules icinde kurulu olmalidir.
+4. Calistir:
+   node test_44_8a2_anahtar_bildirim.js
+5. Ana test basariliysa opsiyonel tum regresyonlar:
+   node test_44_8a2_yeni_db_regresyon.js
+   node test_grup_regresyon_44_8a2.js
+   node test_ozel_mesaj_regresyon_44_8a2.js
+   node test_grup_mesaj_regresyon_44_8a2.js
+   node test_genel_yayin_regresyon_44_8a2.js
+   node test_ack_regresyon_44_8a2.js
+
+ANAHTAR YAYINLAMA PROTOKOLU (MERVE ILE PAYLASILACAK):
+
+Flutter -> WSS: {type:"publish_public_key", publicKey:"-----BEGIN PUBLIC KEY-----..."}
+Sunucu -> Flutter: {type:"public_key_challenge",challengeId:"UUID",proof:"...",expiresAt:"ISO",requiresCurrentSignature:true/false}
+Flutter iki imza olusturur:
+  newSignature = Base64(RSA-SHA256-SIGN(yeniOzelAnahtar, UTF8(proof)))
+  currentSignature = Base64(RSA-SHA256-SIGN(eskiOzelAnahtar, UTF8(proof)))
+  currentSignature yalniz requiresCurrentSignature=true iken gerekir.
+Flutter -> WSS: {type:"confirm_public_key_update",challengeId:"...",newSignature:"...",currentSignature:"..."}
+Sunucu -> Flutter: {type:"success",code:"PUBLIC_KEY_UPDATED",data:{userId,publicKey,certificatePem,certFingerprint,revokedPreviousCert}}
+
+Guvenlik: eski anahtar mevcutsa, gercek rotasyonda HER IKI imza zorunlu.
+Kayit sirasinda anahtar var ama sertifika yoksa AYNI anahtarin yeni imzasi
+ile ilk sertifika alinabilir. Challenge yalniz ayni socket'te, 60 saniye ve
+bir defa kullanilabilir. Sunucu istemciye ozel anahtar GONDERMEZ.
+
+Flutter tarafinda su an iki-adimli challenge islemeyi bekleyen kod yok;
+Merve bu sozlesmeye uygun istemci kodunu eklemeli. Sunucuyu esnetip yalniz
+publicKey ile kayit GUNCELLEMESI yapmak guvenli degildir.
+
+GRUP BILDIRIMLERI:
+  group_added: {type,groupId,groupName,members:[UUID],owners:[UUID],createdBy:UUID}
+  group_updated: ayni alanlar; ayrilan/cikarilan kisiye de gonderilir.
+  group_deleted: {type,groupId}
+  group_invitation: {type,groupId,groupName,invitationId,invitedBy:UUID,invitedByUsername,expiresAt}
+  group_invitation_cancelled: {type,groupId}
+
+Sistem sadece yetkili uye ve davetlilere bildirim gonderir; offline bekleyen
+davetler sonraki login/resume ile bildirilebilir.
+
+ONEMLI SINIRLAR:
+- WSS hala SADECE 127.0.0.1'de. Flutter emulator/telefonda guvenilir
+  sertifikayla ag erisimi henuz test edilmedi.
+- Fatima'nin yeni sertifika challenge ile login islevi burada WS komutu olarak
+  eklenmedi. Sadece parola/token akisi + guvenli anahtar yayinlama testte.
+- Flutter ile E2EE paket/imza uyumu henuz gercek cihazda test edilmedi.
+- Uzun sureli E2EE anahtar degisiminde eski mesajlarin acilmasi icin eskisi
+  kullanici cihazinda guvenle saklanmali; kayip cihaz kurtarma tasarimi ayri.
+- Sadece test RSA anahtarlari kullanin. Gercek kullanici parolasi, tokeni,
+  CA ozel anahtari veya mesajlasma.db dosyasini paylasmayin.
+- Sunucu/CA kendi klasorunde gecici TEST kopyalarindan uretilir. Klasor
+  yerel bilgisayarda test sirasinda silinir.

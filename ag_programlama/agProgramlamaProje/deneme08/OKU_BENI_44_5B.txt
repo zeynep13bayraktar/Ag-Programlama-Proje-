@@ -1,0 +1,60 @@
+44.5B - ACK TEK TEKRAR + TESLIM BILDIRIMLERI + BLOK IPTALI (deneme08)
+
+KURULUM
+- ZIP icindeki deneme08 klasorunu agProgramlamaProje/ altina koy.
+- deneme07, deneme06, deneme03, ANA sunucu.js dosyalarini DEGISTIRME.
+- Paket kendi veritabani/db.js ve guvenlik/sifreleme.js kopyasini icerir.
+- Ana proje klasorunde npm.cmd install ws sql.js (zaten kuruluysa tekrar gereksiz).
+- PowerShell (deneme08 icinde):
+    node test_44_5b_ack_engel.js
+- Ardindan eski fonksiyonlar bozulmadi mi:
+    node test_mesaj_regresyon_44_5b.js
+    node test_grup_regresyon_44_5b.js
+
+TEST VERITABANI
+- Testler gecici DB klasorlerini deneme08 altinda olusturur ve siler.
+- Gercek mesajlasma.db asla kopyalanmaz veya testten degistirilmez.
+- ZIP icinde hicbir gercek kullanici ve ozel anahtar bulunmaz.
+
+TEKRAR/ACK
+- sunucuBaslat({db, port, heartbeatMs, ackMs})
+- ackMs varsayilan 30000 milisaniye (30 saniye).
+- Sadece test_44_5b_ack_engel.js icinde ackMs=180 (testi hizlandirmak icin).
+- Online aliciya ilk encrypted_message gonderilir; ACK yoksa 30 sn sonra
+  AYNI encrypted_message bir kez daha gonderilir.
+- Bir 30 sn daha ACK yoksa gonderene delivery_receipt status=unconfirmed.
+- unconfirmed KESIN teslim edilmeme degildir; DB pending kalir.
+- Alici ayrilirsa timer durur; DB pending korunur.
+- Resume sonrasi pending mesaj yeniden sunulur; yeni aktif socket icin takip baslar.
+- Alici ACK verince status=delivered olayi gonderene gider ve timer temizlenir.
+- Ayni clientMessageId tekrarinda mesaj yeniden sifrelenmez; zaten devam eden
+  takipte yeni timer acilmaz.
+- Ikinci kopyayi gostermeme ve yine ACK gonderme kuralini Flutter uygulayacak.
+
+BLOK
+- {"type":"block_user", "userId":"...UUID...", "requestId":"...UUID..."}
+  -> USER_BLOCKED_OK + iptal edilen mesaj ID listesi
+- {"type":"unblock_user", "userId":"...UUID...", "requestId":"...UUID..."}
+  -> USER_UNBLOCKED_OK
+- Iki yonlu bekleyen Ozel mesajlar DB'de cancelled durumuna gecer.
+- Bu mesajlarin RAM timer'lari iptal edilir, sender'a cancelled bildirimi gider.
+- Iptal edilmis mesaja sonradan ACK kabul edilmez. Eskiden ACK almis
+  mesajlar geri alinmaz. Engel kaldirmak iptal edilenleri geri getirmez.
+
+TESLIM BILDIRIMI ORNEGI
+{"type":"delivery_receipt","messageId":"...","clientMessageId":"...",
+ "recipientId":"...","messageType":"private","status":"delivered"}
+Status: delivered, unconfirmed, cancelled (okundu bilgisi DEGIL).
+
+SINIRLAR
+- YALNIZCA 127.0.0.1 ws:// + SAHTE test kullanicilari; WSS YOK.
+- Flutter E2EE henüz dogrulanmadi; testler Node.js RSA anahtari kullaniyor.
+- Mesajlar sunucuda duz metin olarak cozulmuyor.
+- Grup/broadcast sifreli mesajlari henuz acik degil.
+- Timeout takip RAM'de; sunucu yeniden baslatildiginda pending DB'den
+  tekrar sunulur fakat daha onceki deneme sayisi/suresi DB'de tutulmuyor.
+- Sender offline iken teslim bildirimleri kalici olay tablosuna yazilmiyor.
+  DB teslim durumlari kalici; online bildirim olayi kalici DEGIL.
+- SQL.js export/diske yazma ve transaction atomikligi Fatima'yla
+  sonraki entegrasyon safhasinda tamamlanmali.
+- 44.5B, ana projeyi veya Flutter'i dogrudan guncellemez.

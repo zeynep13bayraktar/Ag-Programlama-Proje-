@@ -1,0 +1,25 @@
+44.4A - Gercek SQLite ile grup olusturma / listeleme / bilgi / kalicilik.
+
+Konum: agProgramlamaProje/deneme05/
+Komut: node test_44_4_grup.js
+Bagimlilik: agProgramlamaProje/node_modules altinda ws ve sql.js.
+
+KRITIK:
+- Ana proje sunucu.js ve mesajlasma.db degistirilmez.
+- deneme03 ve deneme04 degistirilmez.
+- Bu asama bir ALTYAPI TESTIDIR; nihai grup olusturma kurali degildir.
+- Grup olusturma bu testte sadece kurucuyu ekler; 3 secilmis kisi,
+  davet/uye ekleme, 21 kisi limiti ve owner devir akisi 44.4B'de uygulanir.
+- Flutter ile uyumlu oldugu iddia edilmez. Yeni paket formati protokol testidir.
+- ws:// sadece 127.0.0.1 yerel ve sahte parolalar icin. WSS sonra.
+- Gecici test DB'si test sonunda temizlenir.
+
+Gecerli paketler:
+  group_create {groupName}           -> GROUP_CREATED, data.group
+  list_groups                         -> GROUP_LIST_OK, data.groups
+  get_group {groupId}                 -> GROUP_INFO_OK, data.group
+
+data.group: groupId, groupName, createdById, memberIds[], ownerIds[].
+Bu ID'ler username degil, UUID'dir.
+
+Davet/uye degisikligi/mesaj/owner islemleri KASITLI olarak kapali.

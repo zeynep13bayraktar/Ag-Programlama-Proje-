@@ -1,0 +1,20 @@
+44.8B/2 — Kalici izole WSS test sunucusu (deneme15)
+
+Bu klasor deneme14 tabanlidir. deneme14 ve asil sunucu.js ve asil mesajlasma.db degismedi.
+
+ADIM A: Bu klasoru agProgramlamaProje altina kopyala (node_modules parent'ta).
+         PowerShell: node test_44_8b2_WSS_8443.js
+         Beklenen: 5/5. 8443 portu bossa calisir.
+ADIM B: PowerShell'de yeni terminal: node baslat_44_8b2.js
+         Bu komut ACIK KALIR, sunucuya Flutter baglanir.
+         Sertifikalar ilk baslatmada deneme15/sertifikalar/ altinda olusur.
+         CA acik sertifikasi: deneme15/paylasim_icin/test_ca.pem
+         YALNIZCA BU DOSYAYI Merve'ye gonder. CA private key (ca.key) YASAK.
+         Konsoldaki CA SHA-256 parmak izini Merve ile ayri kanaldan karsilastir.
+ADIM C: Android emulator acikken adb reverse tcp:8443 tcp:8443
+         Flutter test CA'sini assets/certs/test_ca.pem'e kopyala.
+         Flutter proje kokunde: flutter pub get; flutter run
+
+NOT: deneme15 kendi veritabani/mesajlasma.db dosyasini kullanir. Gercek veritabani veya onceki test klasorleri degismez.
+WSS sadece 127.0.0.1 adresini dinler. Gercek telefon icin emulator adb reverse yontemi gecersizdir; ayri host ve SAN/proxy planlamak gerekir.
+Bu ZIP'te .key/.db/CA PRIVATE key yoktur. Ilk kez calistirdiginda olusan sertifika/key'leri GitHub'a yukleme.

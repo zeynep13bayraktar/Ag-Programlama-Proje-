@@ -1,0 +1,37 @@
+44.4B - SQLite / WebSocket / grup davet / uyelik / owner TESTI
+
+1. Bu ZIP'in icindeki deneme06 klasorunu agProgramlamaProje klasorune koy.
+   deneme05, deneme04, sunucu.js ve diger eski klasorlere DOKUNMA.
+2. Proje ana klasorunde 'ws' ve 'sql.js' kurulu olmali.
+   Eksikse proje ana klasorunde: npm.cmd install ws sql.js
+3. PowerShell:
+   cd "C:\Users\ZEYNEP BAYRAKTAR\Desktop\agProgramlamaProje\deneme06"
+   node test_44_4b_davet_uyelik.js
+4. Test gercek db.js ve sifreleme.js dosyalarini gecici klasore kopyalar.
+   Kendi TEST SQLite dosyasini olusturur, sonunda siler.
+   Paket icinde mevcut kisi/oturum veritabani (.db) YOKTUR.
+
+KAPSAM:
+- Auth yokken grup islemi reddi
+- UUID'li 5 deneme hesabi
+- Davet tercihi get/set; min 3 secilmis kisi
+- Secilenler icinde onay gerektirmeyene dogrudan uye, gerektirene 10 dk davet
+- Davetin yalniz ilgili kisiye gorunmesi; baskasinin kabul edememesi
+- Davet kabul, ret, tek seferlik yanit
+- Dogrudan uye ekleme ve tekrar uyelik korumasi
+- Yetkili owner tarafindan promote/remove
+- Owner ayrilma / son uye kalma / otomatik sahiplik devri
+- Diskten yeniden acilma; token, tercih, davet, owner kaliciligi
+- Mesaj komutlari kapali (sonraki asama)
+
+GECICI SINIRLAR:
+- ws:// sadece localhost ve SADECE yapay test parolalari. WSS daha sonra.
+- E2EE / mesaj / ACK bu asamada yok.
+- Sunucudan Flutter'a olay push ve grup senkronizasyonu tamamlanmadi.
+- Fatima'nin SQL API'si transaction destegi sunmuyor; cok-adimli grup
+  olusturmada en iyi caba ile telafi var, kesin atomicity garantisi yok.
+- Davet sahibi owner'ligini kaybetmis ise kabul oncesi yetki reddedilir;
+  eski davetlerin DB'de toplu iptali icin ayri DB destegi gerekecek.
+- Grup uye limiti 21; testte tum sinir kombinasyonlari henuz yok.
+- 44.4A'dan farkli olarak normal group_create icin members:[userId,userId,...]
+  alani zorunlu ve en az iki farkli, var olan kullanici ID'si istenir.

@@ -1,0 +1,39 @@
+43.10 - CEVRIMICI DURUM + OTURUM SURE ASIMI (YEREL DENEME)
+
+Bu klasor onceki 43.9 denemesinin AYRI KOPYASIDIR.
+Orijinal sunucu.js, istemci.js ve eski deneme klasorlerini DEGISTIRME.
+Sadece localhost 127.0.0.1:18080 ve sahte DB kullanilir.
+GERCEK PAROLA, GERCEK TOKEN, OZEL ANAHTAR KULLANMA.
+
+Node.js icin ws modulu gereklidir. Ana projede npm install ws kuruluysa yeterli.
+Bu klasoru ana agProgramlamaProje/ klasorunun altina cikart.
+
+Terminal komutlari (43_10_deneme klasorunun icinde):
+  node test_cevrimici_durumu.js
+  node test_sure_dolumu_websocket.js
+  node test_oturum_devam.js
+  node test_oturum_cikis.js
+  node test_gercek_mesajlasma.js
+
+Beklenen:
+  43.10: Cevrimici durum birim testleri BASARILI (8 kontrol).
+  43.10: Oturum suresi + aktif baglanti WebSocket testleri BASARILI (5 kontrol).
+  43.9: Oturum devam birim testleri BASARILI (7 kontrol).
+  43.8: Oturum sonlandirma birim testleri BASARILI (5 kontrol).
+  43.10: Onceki yeniden baglanma + mesajlasma WebSocket regresyon testleri BASARILI (13 kontrol).
+
+Toplam: 38 kontrol/senaryo. Deneme surumu, gercek SQLite entegrasyonu degildir.
+
+Yapilanlar:
+- cevrimici_durumu.js: userId bazinda aktif socket sayimi;
+  yalnizca ilk baglantida is_online=1, son baglantida is_online=0.
+- sunucu_deneme.js: basarili kimlikten sonra cevrimici takip;
+  close/logout sonrasinda temizlik; heartbeat icinde token denetimi.
+- sahte_db.js: is_online durum guncelleme taklidi;
+  sure asimi testi icin SADECE bu denemede MOCK_TOKEN_TTL_MS.
+- test_sure_dolumu_websocket.js: kisa omurlu sahte tokenla gercek ag testi.
+
+Nihai tek/çoklu cihaz karari hala ortak onaya bagli.
+Gercek db.js gorulmeden is_online degisikliklerini uretim ortaminda acma.
+Kullanici kaydi ve girisi su anda Fatima'nin kodunda is_online=1 yaziyor;
+nihai entegrasyonda bu sorumluluk WebSocket yasam dongusune tasinmali.

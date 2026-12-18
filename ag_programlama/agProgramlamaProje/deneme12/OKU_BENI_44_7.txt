@@ -1,0 +1,26 @@
+44.7 — WSS/TLS GUVENLI YEREL BAGLANTI TESTI
+
+Bu paket SADECE izole, yerel gelistirme ortaminda kullanilacak.
+Ana sunucu.js, deneme10 ve asil mesajlasma.db DOSYALARI DEGISMEZ.
+
+1) deneme11 klasorunu agProgramlamaProje yanina yerlestir.
+2) Ana proje klasorunden: npm.cmd install node-forge
+   (ws ve sql.js onceki testlerden zaten kurulmus olabilir).
+3) deneme11 klasorunde: node test_44_7_wss.js
+4) Ilk test basariliysa regresyon testlerini surdur:
+    node test_genel_yayin_regresyon_44_7.js
+    node test_grup_mesaj_regresyon_44_7.js
+    node test_ack_regresyon_44_7.js
+    node test_ozel_mesaj_regresyon_44_7.js
+    node test_grup_regresyon_44_7.js
+
+Testin olusturdugu sertifikalar / CA PRIVATE KEY, gecici klasorde uretilir,
+ZIP'de HICBIR private key yoktur, test bitince silinir.
+
+TLS istemci: wss://127.0.0.1:<port> + CA PEM ile sertifika dogrulama.
+NOT: Android emulatorde 10.0.2.2 / gercek telefonda IP farklidir;
+sertifika SAN ve guven ziniciri ayarlanmadan bu adim cihaza acilmaz.
+ASLA rejectUnauthorized:false kullanma veya sertifika hatasini atlama.
+
+GELISTIRME ONCESI: Fatima'nin son sertifika guvenlik duzeltmelerinin
+uygulanmis oldugu bir sonraki surum varsa degistirmek gerekebilir.

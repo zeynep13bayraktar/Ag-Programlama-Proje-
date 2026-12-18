@@ -1,0 +1,36 @@
+BSM451 44.8A/1 -- FATIMA SON DB + GRUP UYUMU + READ-ONLY FLUTTER DIZINI
+
+KAYNAKLAR:
+  - deneme11: kullanicinin gercek WSS/SQLite 76/76 test gecen denemesi
+  - fatima_teslim_son(1).zip: db.js, sertifika.js, sifreleme.js
+
+YAPILANLAR:
+  - grup_44_4b.js: yeni grupOlustur({directMembers,pendingInvitees}) arayuzu;
+    tum ilk grup ve davetleri tek DB transaction'inda olusturur.
+  - kullanici_dizini_44_8a.js: list_users -> user_list ve
+    get_public_keys -> public_keys cevaplari; yalniz dogrulanmis oturumda.
+  - sunucu_44_8a.js: mevcut WSS kimlik+mesaj sunucusu korunarak bu servis eklendi.
+
+BILEREK YAPILMAYANLAR:
+  - publish_public_key: onceden kaydedilmis acik anahtari gizlice
+    degistirmeye izin vermiyoruz. Anahtar sahipligi/yenileme kaniti ve
+    Merve'nin istemci protokolu bir sonraki asamada kesinlestirilecek.
+  - group_added/group_updated olaylari: Merve'nin yeni uygulamasiyla
+    mesaj istek/yanit paketleri kesinlestiginde entegre edilecek.
+  - Yerel sunucu 127.0.0.1 uzerinde WSS. Telefon/emulator baglantisi YOK.
+
+GIZLILIK: ZIP icinde gercek SQLite dosyasi, CA key veya token YOK.
+
+TEST:
+  agProgramlamaProje/deneme12 icinde:
+  node test_44_8a_yeni_db.js
+
+Test gecerse ek regresyonlar icin:
+  node test_grup_regresyon_44_8a.js
+  node test_ozel_mesaj_regresyon_44_8a.js
+  node test_grup_mesaj_regresyon_44_8a.js
+  node test_genel_yayin_regresyon_44_8a.js
+  node test_ack_regresyon_44_8a.js
+
+Test kendi gecici veritabanini deneme12 altinda acar ve temizler.
+Kutuplaneler proje kokundeki node_modules icinde olmalidir: ws sql.js node-forge.

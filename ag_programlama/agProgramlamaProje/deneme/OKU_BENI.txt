@@ -1,0 +1,17 @@
+43.8 - LOGOUT TEST PAKETI (SAHTE DB, SADECE YEREL TEST)
+
+1. Bu 43_8_deneme klasorunu, agProgramlamaProje dizinine cikar.
+   Orijinal sunucu.js dosyasini degistirme!
+2. node_modules/ws kutuphanesi ust agProgramlamaProje klasorunde kurulu olmali.
+3. Terminalde:
+     cd 43_8_deneme
+     node test_43_8_oturum_cikis.js
+     node test_43_8_gercek_mesajlasma.js
+4. Mesajlasma testi localhost:18080 portunu gecici kullanir.
+   Bu port baska bir program tarafindan kullanilmamali.
+5. Bu dosyalar gercek DB, WSS veya Flutter entegrasyonu degildir.
+   Sadece sahte veri ile calisir. Gercek sifre/token kullanma.
+6. Oturum kapatma yenilikleri su dosyalardadir:
+   - baglanti_oturumlari.js -> oturumKapat(socket)
+   - kimlik_akisi.js -> oturumuKapat(...) erisimi
+   - sunucu_43_8_deneme.js -> logout JSON islemi

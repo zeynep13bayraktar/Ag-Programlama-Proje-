@@ -1,0 +1,10 @@
+# Test CA ozel anahtarlari ve kullanici sertifikalari - repoya girmemeli
+sertifikalar/
+# SQL.js tarafindan olusturulan kalici hesap/oturum verileri
+veritabani/mesajlasma.db
+veritabani/mesajlasma.db.tmp
+# Yalniz guvenli kanalla paylasilmasi gereken public test CA kopyasi
+paylasim_icin/
+node_modules/
+.env
+*.key

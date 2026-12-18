@@ -1,0 +1,54 @@
+44.5A - SIFRELI OZEL MESAJ / SQLite KALICILIK / ACK - deneme07
+
+KURULUM
+1. ZIP'in icindeki deneme07 klasorunu agProgramlamaProje altina koy.
+   deneme06, deneme05 ve ANA sunucu.js DOSYALARINI DEGISTIRME.
+2. Proje ana klasorunde ws ve sql.js mevcut olmali.
+   Eksikse: npm.cmd install ws sql.js
+3. PowerShell:
+   cd "C:\Users\ZEYNEP BAYRAKTAR\Desktop\agProgramlamaProje\deneme07"
+   node test_44_5a_ozel_mesaj.js
+4. Basarili olursa, grup entegrasyonu bozulmadi mi kontrol et:
+   node test_grup_regresyon_44_5a.js
+
+TASARIM
+- Gercek Fatima db.js, gercek sifreleme.js, 44.4B grup/kimlik modulleri.
+- SADECE private_message, message_ack ve list_pending_messages eklendi.
+- Istemciden recipientId (UUID) alinir, DB icin hedefin username'i dogrulanir.
+- Imza sozlesmesinde sender=username, targetType=private, targetId=hedef username,
+  clientMessageId=UUID kullanilir. Flutter ayni kanonik formati kullanmalidir.
+- Sifrelenmis RSA/AES paketini TESTTE ISTEMCI uretir ve ISTEMCI cozer.
+  Sunucu AES anahtarini veya duz metni HICBIR ZAMAN almaz/cozmez.
+- Sunucu SHA256 hash + RSA dijital imzayi kontrol eder ve SQLite'a kaydeder.
+- Cevrimici hedefe encrypted_message olayi, offline hedefe DB kaydi.
+- Resume/login sonrasi pending mesajlar otomatik sunulur; ACK gelene kadar pending.
+- Tekrar gonderimde ayni clientMessageId ve AYNI sifreli paket kullanilir.
+- Ayni ID farkli sifreli paket -> MESSAGE_ID_CONFLICT.
+- ACK sadece yetkili alici tarafindan gonderilebilir.
+
+TEST 12 GRUP
+1. Oturumsuz mesaj reddi
+2. RSA test public key'leri DB'de
+3. Hedef kimligi ve gonderen taklidi
+4. Gercek AES-GCM+RSA imza, canli iletim ve istemcide cozum
+5. Hash/imza bozuksa ret
+6. Yabanci ACK reddi
+7. Gercek alici ACK
+8. Tekrarlanan mesaj / farkli mesaj ID catisma
+9. Offline kayit
+10. SQLite yeniden acilma + resume + otomatik offline teslim
+11. Yeniden baglanma sonrasi ACK
+12. Iki yonlu block kurali
+
+ONEMLI SINIRLAR
+- ws:// SADECE 127.0.0.1'de ve SADECE uydurma test hesaplariyla.
+  GERCEK KULLANICI SIFRELERI/TOKEN'LARI GONDERME. WSS henuz yok!
+- Flutter E2EE entegrasyonu test edilmedi. Node.js test anahtarlari kullanildi.
+- Sertifika guveni, public key yenileme ve istemci cihazinin kimligi
+  burada henuz kesinlestirilmedi; gercek hesaplarla kullanilamaz.
+- 30 saniyelik tek tekrar/ACK timer, sender teslim bildirimi,
+  grup/broadcast mesajlari ve block sirasinda RAM timer iptali sonraki asamada.
+- Fatima db.js icinde transaction/diske yazma atomiklik islemleri henuz
+  tamamen cozulmus degil; bu paket bu siniri degistirmez.
+- Bu test dosyasi izole gecici DB kurup sonuna temizler.
+  Fatima'nin orijinal mesajlasma.db dosyasi KOPYALANMAZ.

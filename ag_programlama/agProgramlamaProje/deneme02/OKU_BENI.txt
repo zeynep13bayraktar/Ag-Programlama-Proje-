@@ -1,0 +1,21 @@
+43.9 - YENIDEN BAGLANMA (YEREL SAHTE DB)
+
+1. Bu klasor 43.8 testinin AYRI KOPYASIDIR. Orijinal sunucu.js dosyasina dokunma.
+2. Ayni klasorde: node test_oturum_devam.js
+3. Ardindan: node test_gercek_mesajlasma.js
+4. Gerekirse geriye donus icin: node test_oturum_cikis.js
+5. Test sunucusu YALNIZCA 127.0.0.1:18080 uzerinde, SAHTE DB ile calisir.
+6. Gercek parola, token veya ozel anahtar kullanma.
+7. Node.js ws paketine erisim gerek: ana proje klasorunde npm install ws yapilmissa yeter.
+
+Degisen dosyalar:
+- kimlik_akisi.js: oturumuDevamEttir() fonksiyonu
+- kimlik_kapisi.js: resume komutunu yeni oturum akisina yonlendirir
+- kimlik_yanitlari.js: SESSION_RESUMED / hata cevaplari
+- sunucu_deneme.js: basarili resume sonrasinda aktif Map kontrolu, offline teslim
+- sahte_db.js: 64 hex token ve son kullanma zamani
+- test_oturum_devam.js: yedi birim testi
+- test_gercek_mesajlasma.js: yeniden baglanma dahil 13 ag testi
+
+Not: Eski paket ve testlerin dosya adlarindaki adim sayilari cikarilmistir.
+Bu bir denemedir: Gercek db.js/WSS/Flutter baglantisi henuz yapilmadi.
